@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>I miss you…</title>
+<style>
+    body {
+        margin: 0;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    canvas {
+        image-rendering: pixelated;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="screen"></canvas>
+
+<script src="frames.js"></script>
+<script>
+const WIDTH = 128;
+const HEIGHT = 64;
+const FRAME_SIZE = (WIDTH * HEIGHT) / 8;
+const NUM_FRAMES = 295;
+const SCALE = 2;
+
+/* Canvas */
+const canvas = document.getElementById("screen");
+canvas.width = WIDTH * SCALE;
+canvas.height = HEIGHT * SCALE;
+const ctx = canvas.getContext("2d");
+
+/* === Base64 → Uint8Array === */
+function decodeBase64(b64) {
+    const bin = atob(b64.replace(/\s+/g, ""));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++)
+        out[i] = bin.charCodeAt(i);
+    return out;
+}
+
+const frames = decodeBase64(FRAMES_BASE64);
+
+/* === Render frame === */
+function drawFrame(f) {
+    const offset = f * FRAME_SIZE;
+
+    for (let y = 0; y < HEIGHT; y++) {
+        for (let x = 0; x < WIDTH; x++) {
+            const byteIndex = offset + y * (WIDTH >> 3) + (x >> 3);
+            const bitIndex = 7 - (x & 7);
+            const on = (frames[byteIndex] >> bitIndex) & 1;
+
+            ctx.fillStyle = on ? "white" : "black";
+            ctx.fillRect(
+                x * SCALE,
+                y * SCALE,
+                SCALE,
+                SCALE
+            );
+        }
+    }
+}
+
+/* === Animation loop === */
+let frame = 0;
+setInterval(() => {
+    if (frame < NUM_FRAMES) drawFrame(frame++);
+}, 70);
+</script>
+
+</body>
+</html>
